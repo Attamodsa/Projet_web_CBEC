@@ -235,7 +235,15 @@ function mettreAJour() {
   const criteres = lireCriteres();
   const resultat = trierSalles(filtrerSalles(SALLES, criteres), criteres.tri);
   afficherSalles(resultat, criteres);
-  afficherCompteurSalles(zoneResume, resultat.length, SALLES.length, decrireCreneau(criteres));
+
+  // D04 — indicateur « salles disponibles pour le créneau recherché »
+  let complement = decrireCreneau(criteres);
+  if (creneauChoisi(criteres)) {
+// parmi les salles affichées, on compte celles qui sont libres sur ce créneau
+    const nbDisponibles = resultat.filter((salle) => statutSalle(salle, criteres)?.libre === true).length;
+    complement += ` · ${nbDisponibles} disponible${nbDisponibles > 1 ? "s" : ""} sur ce créneau`;
+  }
+  afficherCompteurSalles(zoneResume, resultat.length, SALLES.length, complement);
 }
 
 /** Remet tous les filtres à zéro et réaffiche les 8 salles. */

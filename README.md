@@ -1,112 +1,119 @@
 # CampusBook
 
-Application web de réservation de salles — projet de Développement Web (EPITA).
+Application web de réservation de salles de travail pour les étudiants — projet de Développement Web (EPITA), version finale (D04).
 
 **Dépôt Git :** https://github.com/Attamodsa/Projet_web_CBEC
 
+## Présentation
+
+Les demandes de salles étaient traitées à la main : salles réservées deux fois sur le même créneau, capacités non respectées, équipements difficiles à identifier. CampusBook permet de **consulter les salles**, **trouver une salle libre** sur un créneau, **réserver** en respectant les règles de l'établissement et **annuler** une réservation. L'application fonctionne sur ordinateur et sur smartphone.
+
 ## Équipe (groupe CBEC)
-- **Eduardo COSTA PAULO** : catalogue des salles, recherche et filtrage, compteurs dynamiques
-- **Calvin BERNARDO** : formulaire de réservation, détection des conflits, liste et annulation des réservations, localStorage
+
+| Membre | Contribution |
+|---|---|
+| **Eduardo COSTA PAULO** | Catalogue des salles (`catalogue.js`) : affichage des cartes, recherche, filtres, tri, réinitialisation ; compteur de salles affichées (`compteurs.js`) |
+| **Calvin BERNARDO** | Règles métier et conflits horaires (`reservations.js`, `temps.js`), conservation des données (`stockage.js`), formulaire de réservation (`reservation.js`), page « Mes réservations » (`mes-reservations.js`) ; D04 : recherche dans « Mes réservations » et indicateur de salles disponibles |
+| **Ensemble** | Conception (D01), données des salles (`salles.js`), maquettes, CSS, tests et documentation |
 
 ## Technologies
-HTML, CSS, JavaScript natif (aucune bibliothèque ni framework)
 
-## Lancer le prototype
-Les scripts sont chargés comme modules (`<script type="module">`) : la page doit être ouverte depuis un serveur local. Un simple double-clic sur `index.html` ne suffit pas.
+HTML5, CSS3 et JavaScript natif (modules ES). Aucun framework ni bibliothèque. Suivi du projet avec Git.
+
+## Installation et lancement
+
+Les scripts sont chargés comme modules (`<script type="module">`) : la page doit être ouverte depuis un serveur local. **Un simple double-clic sur `index.html` ne suffit pas** (le navigateur refuse de charger des modules en `file://`).
 
 1. Ouvrir le dossier du projet dans **Visual Studio Code**.
 2. Installer l'extension **Live Server** (Ritwick Dey) si besoin.
 3. Clic droit sur `index.html` → **Open with Live Server** (ou bouton **Go Live** en bas à droite).
 4. Le navigateur s'ouvre sur `http://127.0.0.1:5500/index.html`.
 
+**Tests automatiques :** avec Live Server lancé, ouvrir `http://127.0.0.1:5500/tests/tests.html`.
+
+## Fonctionnalités
+
+- [x] **Catalogue** de 8 salles généré en JavaScript à partir d'objets (`SALLES`), une carte par salle créée depuis un `<template>`
+- [x] **Recherche** par nom ou bâtiment, **filtres** combinables : capacité minimale, équipements, bâtiment
+- [x] **Disponibilité** selon une date et un créneau : badge « Disponible » / « Occupée », case « Uniquement les salles disponibles »
+- [x] **Tri** par capacité, nom ou bâtiment, et **réinitialisation** des filtres
+- [x] **Réservation** avec validation complète (règles R1 à R6) : message précis sous chaque champ et résumé des erreurs, confirmation avec le numéro de réservation
+- [x] **Contrôle des conflits horaires**, refait au moment de la confirmation ; réservations consécutives autorisées
+- [x] **Mes réservations** : onglets À venir / Passées / Annulées, **recherche** par numéro, nom, salle ou motif, filtre par salle, fenêtre « Détails »
+- [x] **Annulation** avec demande de confirmation (R7) ; le créneau est libéré
+- [x] **Indicateurs dynamiques** : nombre total de salles, nombre de salles disponibles pour le créneau recherché, nombre de réservations à venir (+ heures réservées cette semaine, prochaine réservation)
+- [x] **Conservation des données** dans le `localStorage` (les réservations restent après actualisation)
+- [x] **Responsive** (ordinateur, tablette, smartphone) et **navigation au clavier**
+
+## Règles métier
+
+| Règle | Contenu |
+|---|---|
+| R1 | Horaires d'ouverture : 08:00 – 20:00 (la fin peut valoir exactement 20:00) |
+| R2 | Fin strictement après le début ; horaires par pas de 30 min |
+| R3 | Durée : 30 min minimum, 3 h maximum |
+| R4 | Pas de réservation dans le passé (date + heure de début déjà passées) |
+| R5 | 1 ≤ participants ≤ capacité de la salle |
+| R6 | Pas de chevauchement dans la même salle le même jour ; réservations consécutives autorisées |
+| R7 | Seule une réservation confirmée et future peut être annulée |
+
+**Détection des conflits (R6) :** les heures sont converties en minutes. Deux réservations confirmées de la même salle, le même jour, se chevauchent si `debutA < finB && debutB < finA`. Les comparaisons strictes autorisent 10:00 – 12:00 puis 12:00 – 13:00. Une réservation annulée n'est plus prise en compte.
+
+## Conservation des données
+
+Les réservations sont enregistrées dans le `localStorage` du navigateur, sous la clé `campusbook_reservations`, au format JSON (`JSON.stringify` pour enregistrer, `JSON.parse` pour relire). Seul le fichier `js/services/stockage.js` accède au `localStorage`. Les salles sont définies dans `js/data/salles.js`.
+
 ## Arborescence
+
 ```
 CampusBook/
 ├── index.html              → catalogue des salles
 ├── reservation.html        → formulaire de réservation
-├── mes-reservations.html   → réservations de l'utilisateur
+├── mes-reservations.html   → réservations enregistrées
 ├── assets/img/             → photos des salles (S01.jpg … S08.jpg)
 ├── css/
 │   ├── base.css            → variables, reset, typographie
 │   ├── layout.css          → en-tête, grilles, responsive
 │   └── composants.css      → cartes, boutons, formulaires, badges
 ├── js/
-│   ├── data/salles.js         → tableau des 8 salles + horaires d'ouverture
-│   ├── utils/temps.js         → heures ↔ minutes, seChevauchent(), estPasse()
-│   ├── services/stockage.js   → lecture / écriture dans le localStorage
-│   ├── services/reservations.js → règles R1 à R7 : validation, conflits, création, annulation
-│   ├── pages/catalogue.js     → affichage, filtres, tri, disponibilité
-│   ├── pages/reservation.js   → formulaire, erreurs, confirmation, planning
-│   ├── pages/mes-reservations.js → liste, onglets, compteurs, annulation
-│   └── ui/compteurs.js        → compteur de salles affichées
+│   ├── data/salles.js            → les 8 salles + horaires d'ouverture
+│   ├── utils/temps.js            → heures ↔ minutes, seChevauchent(), estPasse(), dates
+│   ├── services/stockage.js      → lecture / écriture dans le localStorage
+│   ├── services/reservations.js  → règles R1 à R7 : validation, conflits, création, annulation
+│   ├── pages/catalogue.js        → affichage, recherche, filtres, tri, disponibilité
+│   ├── pages/reservation.js      → formulaire, erreurs, confirmation, planning du jour
+│   ├── pages/mes-reservations.js → liste, onglets, recherche, compteurs, annulation
+│   └── ui/compteurs.js           → compteur de salles affichées
 ├── tests/
-│   ├── tests.html          → page qui exécute les tests
-│   └── reservations.test.js → T1 à T13 (D01) + cas limites T14 à T29
-└── docs/                   → conception D01, document de tests et compte rendu D03
+│   ├── tests.html                → page qui exécute les tests automatiques
+│   └── reservations.test.js      → T1 à T13 (D01) + cas limites T14 à T29
+└── docs/
+    ├── conception-D04.pdf        → document de conception
+    ├── TESTS_D04.md              → tableau de tests final
+    ├── JOURNAL.md                → journal de progression
+    └── TESTS_D03.md, COMPTE_RENDU_D03.md, conception-D01.pdf → livrables précédents
 ```
 
-## Fonctionnalités
-- [x] Catalogue des 8 salles généré en JavaScript (DOM)
-- [x] Recherche par nom ou bâtiment
-- [x] Filtres : capacité minimale, équipements, bâtiment
-- [x] Tri par capacité, nom ou bâtiment
-- [x] Compteur du nombre de salles affichées
-- [x] Réinitialisation des filtres
-- [x] Interface responsive (ordinateur et smartphone)
-- [x] Disponibilité des salles selon la date et le créneau
-- [x] Réservation avec validation et détection des conflits horaires
-- [x] Consultation et annulation des réservations
-- [x] Compteurs de la page « Mes réservations »
-- [x] Conservation des données (localStorage) — première version
+## Documentation
 
----
+- Document de conception : [`docs/conception-D04.pdf`](docs/conception-D04.pdf)
+- Tableau de tests : [`docs/TESTS_D04.md`](docs/TESTS_D04.md)
+- Journal de progression : [`docs/JOURNAL.md`](docs/JOURNAL.md)
 
-## Compte rendu — D02
+## Utilisation d'outils d'intelligence artificielle
 
-### Fonctionnalités opérationnelles
-- **Catalogue dynamique** : les 8 salles proviennent du tableau d'objets `SALLES` (`js/data/salles.js`). Chaque carte est créée avec le DOM à partir d'un `<template>` : aucune carte n'est écrite à la main dans le HTML.
-- **Filtres combinables** : recherche texte, capacité minimale, équipements (la salle doit posséder tous les équipements cochés) et bâtiment. Les filtres se cumulent.
-- **Compteur** : la phrase « X salles sur 8 » est mise à jour après chaque changement, avec un message lorsqu'aucune salle ne correspond.
-- **Tri** des résultats par capacité, nom ou bâtiment.
-- **Réinitialisation** : le bouton « Réinitialiser » vide tous les critères et réaffiche les 8 salles.
-- **Événements utilisés** : `input` (recherche, capacité), `change` (cases, listes, date, heures, tri), `submit` (bouton « Appliquer », avec `preventDefault()`) et `click` (réinitialisation, onglets). Les résultats s'affichent sans rechargement de la page.
-- **Code structuré en fonctions** : `lireCriteres()`, `filtrerSalles()`, `trierSalles()`, `creerCarteSalle()`, `afficherSalles()`, `mettreAJour()`, `reinitialiserFiltres()`.
-- **Navigation** fonctionnelle entre les trois pages. Le bouton « Réserver » d'une carte ouvre le formulaire avec la salle (et la date / le créneau, s'ils sont remplis) déjà sélectionnés.
-- **Responsive** : mise en page adaptée aux écrans d'ordinateur, de tablette et de smartphone.
+Conformément au cahier des charges, nous déclarons les usages significatifs d'outils d'IA :
 
-### Restant à développer
-- Prise en compte de la date et du créneau pour afficher la disponibilité des salles (les champs sont déjà présents dans l'interface ; la case « Uniquement les salles disponibles » est désactivée en attendant).
-- Validation complète du formulaire de réservation (règles R1 à R6 du D01) et détection des conflits horaires.
-- Enregistrement des réservations dans le `localStorage`.
-- Page « Mes réservations » : affichage, onglets, compteurs et annulation.
-- Tests automatiques des scénarios T1 à T13 (`tests/tests.html`).
+- **JavaScript (`js/`) et CSS (`css/`) : aide importante.** Ce sont les fichiers les plus longs et les plus difficiles du projet. Un assistant d'IA nous a aidés à écrire une grande partie du code (validation des règles, détection des conflits, stockage, affichage dynamique, mise en page responsive), à trouver des erreurs et à expliquer les notions qui n'étaient pas encore vues en cours (modules `import` / `export`, `localStorage` et JSON, `try` / `catch`, méthodes de tableaux comme `.filter()` et `.sort()`, `<template>`).
+- **HTML : aide légère**, uniquement pour repérer de petites erreurs.
+- **Ajouts du D04** (recherche dans « Mes réservations », indicateur de salles disponibles) et **documentation finale** : réalisés avec l'aide d'un assistant d'IA, qui a proposé le code et des brouillons de documents ; nous les avons intégrés, testés et corrigés.
 
-### Tests réalisés
-| # | Test | Manipulation | Résultat attendu | Résultat obtenu |
-|---|------|--------------|------------------|-----------------|
-| 1 | Affichage des 8 salles | Ouvrir `index.html` | 8 cartes, « 8 salles sur 8 » | ✅ Conforme |
-| 2 | Filtre par capacité | Capacité minimale : 20 | Lab Von Neumann, Salle Turing, Salle Knuth, Amphi Lovelace | ✅ 4 salles |
-| 3 | Filtre par équipement | Cocher « Visioconférence » | Studio Liskov, Salle Hopper, Amphi Lovelace | ✅ 3 salles |
-| 4 | Combinaison de filtres | Visioconférence + capacité 10 + bâtiment A | Salle Hopper, Amphi Lovelace | ✅ 2 salles |
-| 5 | Réinitialisation | Cliquer sur « Réinitialiser » | Champs vidés, retour aux 8 salles | ✅ Conforme |
-| 6 | Aucun résultat | Capacité minimale : 200 | Message « Aucune salle ne correspond… » | ✅ Conforme |
-| 7 | Affichage mobile | Écran de 390 px de large | Une carte par ligne, sans défilement horizontal | ✅ Conforme |
+Pour la soutenance, nous avons relu tout le code avec des explications bloc par bloc ; Calvin a réécrit lui-même les fichiers principaux (`temps.js`, `salles.js`, `stockage.js`, `reservations.js`) en les commentant, pour les comprendre. Les tests ont été réalisés par nous dans le navigateur. Chaque membre doit être capable d'expliquer et de modifier le code.
 
-### Évolutions par rapport au D01
-- **8 salles au lieu de 10** (S09 et S10 retirées), conformément à l'énoncé du D02.
-- Le champ « Nombre de participants » du catalogue devient un **filtre de capacité minimale** : les salles trop petites sont masquées au lieu d'être seulement signalées.
+## Limites connues
 
-## Compte rendu — D03
-
-Fonctionnement principal de la réservation : formulaire, validation, détection des conflits horaires, enregistrement.
-
-- Compte rendu (réalisations, explication des conflits, difficultés et corrections) : [`docs/COMPTE_RENDU_D03.md`](docs/COMPTE_RENDU_D03.md)
-- Document de tests (tests manuels + tests T1 à T29, 29 / 29 réussis) : [`docs/TESTS_D03.md`](docs/TESTS_D03.md)
-- Dossier de conception D01 (règles R1 à R7, scénarios T1 à T13) : [`docs/conception-D01.pdf`](docs/conception-D01.pdf)
-
-**Règle de détection des conflits (R6) :** deux réservations confirmées de la même salle, le même jour, se chevauchent si `debutA < finB && debutB < finA` (heures converties en minutes). Les comparaisons strictes autorisent les réservations consécutives (10:00 – 12:00 puis 12:00 – 13:00).
-
-**Évolution :** la durée maximale passe de 4 h (D01) à 3 h (énoncé du D03).
+Données conservées par navigateur (pas de serveur), pas d'authentification, lancement obligatoire avec un serveur local. Détail dans [`docs/TESTS_D04.md`](docs/TESTS_D04.md), partie 5.
 
 ## Crédits
+
 Photos des salles : [Unsplash](https://unsplash.com) (licence Unsplash, utilisation libre).

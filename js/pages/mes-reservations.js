@@ -17,6 +17,7 @@ import { enMinutes, estPasse, formaterDate, formaterDuree, dateISO } from "../ut
 const onglets = document.querySelectorAll('[role="tab"]');
 const panneau = document.querySelector("#panneau-reservations");
 const filtreSalle = document.querySelector("#filtre-salle");
+const champRecherche = document.querySelector("#recherche-reservation");
 const corpsTableau = document.querySelector("#corps-reservations");
 const messageVide = document.querySelector("#aucune-reservation");
 const modeleLigne = document.querySelector("#modele-ligne-reservation");
@@ -126,12 +127,28 @@ function creerLigne(reservation) {
   return ligne;
 }
 
+/**
+ * Vrai si la réservation correspond au texte recherché (numéro, nom du responsable, salle ou motif).
+ * Recherche vide → toutes les réservations passent.
+ */
+function correspondRecherche(r, texte) {
+  if (texte === "") return true;
+  const salle = trouverSalle(r.salleId);
+  // On assemble tout ce qui peut être recherché dans un seul texte, en minuscules
+  const contenu = `${r.id} ${r.demandeur.nom} ${salle ? salle.nom : r.salleId} ${r.motif || ""}`.toLowerCase();
+  return contenu.includes(texte);
+}
+
 /** Affiche les réservations de l'onglet actif (et de la salle filtrée). */
 function afficherReservations() {
   const reservations = chargerReservations(); // une seule source : le stockage
+  const texte = champRecherche.value.trim().toLowerCase();
   const liste = trierParDate(
     reservations.filter(
-      (r) => categorie(r) === ongletActif && (filtreSalle.value === "" || r.salleId === filtreSalle.value)
+      (r) =>
+        categorie(r) === ongletActif &&
+        (filtreSalle.value === "" || r.salleId === filtreSalle.value) &&
+        correspondRecherche(r, texte)
     )
   );
   corpsTableau.innerHTML = "";
@@ -207,6 +224,7 @@ function selectionnerOnglet(ongletChoisi) {
 
 onglets.forEach((onglet) => onglet.addEventListener("click", () => selectionnerOnglet(onglet)));
 filtreSalle.addEventListener("change", afficherReservations);
+champRecherche.addEventListener("input", afficherReservations); // mise à jour à chaque lettre tapée
 
 // ---------- Premier affichage ----------
 remplirFiltreSalles();

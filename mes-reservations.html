@@ -72,7 +72,10 @@
       <div id="panneau-reservations" role="tabpanel" aria-labelledby="onglet-a-venir">
         <div class="tableau-barre">
           <p class="aide">Triées par date croissante</p>
-          <div>
+          <div class="tableau-barre-filtres">
+            <label for="recherche-reservation" class="visuellement-cache">Rechercher une réservation</label>
+            <input type="search" id="recherche-reservation" name="recherche" placeholder="N°, nom ou salle…">
+
             <label for="filtre-salle" class="visuellement-cache">Filtrer par salle</label>
             <select id="filtre-salle" name="filtreSalle">
               <option value="">Toutes les salles</option>
@@ -80,7 +83,7 @@
             </select>
           </div>
         </div>
-
+      </div>
         <table class="tableau">
           <thead>
             <tr>

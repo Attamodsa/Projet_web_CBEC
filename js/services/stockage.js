@@ -13,10 +13,15 @@
 export const CLE_STOCKAGE = "campusbook_reservations";
 
 /** localStorage s'il est disponible, sinon null (navigation privée stricte, Node…). */
+// Renvoie le localStorage s'il est utilisable, sinon null.
+// Fonction privée (pas d'export) : seul ce fichier l'utilise.
 function stockageNavigateur() {
   try {
+    // typeof ne plante pas si localStorage n'existe pas (ex. : code lancé hors navigateur)
     return typeof localStorage !== "undefined" ? localStorage : null;
   } catch {
+    // Certains navigateurs (cookies bloqués, navigation privée stricte) lèvent une erreur
+    // dès qu'on touche au localStorage : on renvoie null au lieu de faire planter la page.
     return null;
   }
 }
